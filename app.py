@@ -78,7 +78,7 @@ if st.button("Analisar anúncio", type="primary", disabled=not (titulo.strip() a
         with st.spinner("Analisando com o Gemini..."):
             analise = analisar_com_ia(titulo, descricao, preco)
     except Exception as erro:  # sem IA, a análise por regras acima continua valendo
-        st.error(f"Não foi possível usar a IA agora ({erro}). A análise por regras acima continua válida.")
+        st.error(f"Não foi possível usar a IA agora: {erro}\n\nA análise por regras acima continua válida.")
     else:
         st.write(f"**Categoria:** {analise.categoria}")
         if analise.marca_modelo:
