@@ -1,0 +1,72 @@
+"""Análise do anúncio com IA (Google Gemini, plano gratuito).
+
+A IA faz o que as regras não conseguem: entender o texto, extrair os dados
+em formato estruturado (JSON) e reescrever o anúncio de um jeito melhor.
+"""
+
+import os
+
+from pydantic import BaseModel, Field
+
+MODELO_PADRAO = "gemini-flash-latest"  # sempre o Flash mais recente; troque em GEMINI_MODEL se precisar
+
+
+class AnaliseIA(BaseModel):
+    categoria: str = Field(description="Categoria do item: imóvel, veículo, eletrônico, móvel, moda ou outro")
+    marca_modelo: str | None = Field(description="Marca e modelo, se o anúncio disser")
+    estado: str | None = Field(description="Estado de conservação: novo, seminovo, usado ou não informado")
+    caracteristicas: list[str] = Field(description="Características objetivas citadas no anúncio")
+    informacoes_faltando: list[str] = Field(description="Informações importantes que o comprador vai querer saber e faltam")
+    titulo_sugerido: str = Field(description="Título melhorado, até 70 caracteres, sem caixa alta")
+    descricao_sugerida: str = Field(description="Descrição reescrita, clara e honesta, sem inventar informações")
+    alerta_golpe: str | None = Field(description="Se houver indícios de golpe, explique em uma frase. Senão, null")
+
+
+INSTRUCOES = """Você é um especialista em anúncios de classificados no Brasil (como OLX, Zap e VivaReal).
+Analise o anúncio abaixo e responda no formato pedido.
+Regras importantes:
+- Nunca invente características que não estão no anúncio.
+- Na descrição sugerida, use só as informações dadas; para o que falta, não preencha.
+- Escreva em português do Brasil.
+
+TÍTULO: {titulo}
+PREÇO: {preco}
+DESCRIÇÃO:
+{descricao}
+"""
+
+
+def formatar_reais(valor: float) -> str:
+    """1500.5 -> 'R$ 1.500,50' (formato brasileiro)."""
+    texto = f"{valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return f"R$ {texto}"
+
+
+def montar_prompt(titulo: str, descricao: str, preco: float | None) -> str:
+    preco_texto = formatar_reais(preco) if preco else "não informado"
+    return INSTRUCOES.format(titulo=titulo, preco=preco_texto, descricao=descricao)
+
+
+def analisar_com_ia(titulo: str, descricao: str, preco: float | None, cliente=None) -> AnaliseIA:
+    """Envia o anúncio para o Gemini e devolve a análise estruturada.
+
+    O parâmetro `cliente` permite trocar o cliente real por um falso nos testes.
+    """
+    if cliente is None:
+        from google import genai  # importado aqui para os testes rodarem sem a biblioteca
+
+        chave = os.getenv("GEMINI_API_KEY")
+        if not chave:
+            raise RuntimeError("Defina a variável GEMINI_API_KEY (veja o .env.example).")
+        cliente = genai.Client(api_key=chave)
+
+    resposta = cliente.models.generate_content(
+        model=os.getenv("GEMINI_MODEL", MODELO_PADRAO),
+        contents=montar_prompt(titulo, descricao, preco),
+        config={
+            "response_mime_type": "application/json",
+            "response_schema": AnaliseIA,
+            "temperature": 0.3,
+        },
+    )
+    return AnaliseIA.model_validate_json(resposta.text)
