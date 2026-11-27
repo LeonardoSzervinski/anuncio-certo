@@ -8,7 +8,7 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 
 def abrir_app(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)  # sem chave: testa o caminho sem IA
-    app = AppTest.from_file("app.py", default_timeout=30)
+    app = AppTest.from_file("../app.py", default_timeout=30)
     app.run()
     return app
 
