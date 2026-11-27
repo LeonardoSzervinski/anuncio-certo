@@ -28,6 +28,7 @@ Analise o anúncio abaixo e responda no formato pedido.
 Regras importantes:
 - Nunca invente características que não estão no anúncio.
 - Na descrição sugerida, use só as informações dadas; para o que falta, não preencha.
+- Na descrição sugerida, não inclua telefone, WhatsApp, links nem pedido de pagamento antecipado: a conversa deve ficar dentro da plataforma.
 - Escreva em português do Brasil, com maiúsculas normais: nomes de marcas e modelos como a marca escreve (iPhone, Caloi, Samsung Galaxy).
 
 TÍTULO: {titulo}

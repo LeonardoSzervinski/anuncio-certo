@@ -2,6 +2,8 @@
 
 Ferramenta que analisa anúncios de classificados (no estilo OLX, Zap e VivaReal) e ajuda o vendedor a anunciar melhor e o comprador a evitar golpes.
 
+**[▶ Testar online](https://anuncio-certo-4lanq6abjhrvwjpmqkh4nn.streamlit.app)**
+
 [![testes](https://github.com/LeonardoSzervinski/anuncio-certo/actions/workflows/testes.yml/badge.svg)](https://github.com/LeonardoSzervinski/anuncio-certo/actions/workflows/testes.yml)
 
 ## O problema
@@ -19,7 +21,8 @@ Anúncios incompletos recebem menos contatos, e anúncios falsos geram prejuízo
 - **Regras + IA, não só IA.** As regras de qualidade e de golpe são determinísticas: rápidas, grátis, testáveis e sempre dão o mesmo resultado. A IA entra onde regra não resolve: entender texto livre e reescrever.
 - **Se a IA falhar, o app continua útil.** A análise por regras aparece mesmo sem resposta da API.
 - **Resposta estruturada.** O Gemini devolve JSON validado por um modelo Pydantic (`AnaliseIA`), em vez de texto solto. Isso evita ter que "adivinhar" a resposta e facilita usar os dados em outros sistemas.
-- **Prompt com limites.** O prompt proíbe inventar características, um risco comum de modelos de linguagem.
+- **Prompt com limites.** O prompt proíbe inventar características (um risco comum de modelos de linguagem) e não deixa a sugestão incluir telefone, links ou pagamento antecipado.
+- **Modelo com alternativa.** Se um modelo do Gemini não estiver disponível, o app tenta o próximo da lista automaticamente.
 - **Testes sem gastar API.** A parte de IA é testada com um cliente falso, então os testes rodam no GitHub Actions a cada push.
 
 ## Tecnologias
