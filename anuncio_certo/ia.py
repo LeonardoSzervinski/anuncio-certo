@@ -8,7 +8,8 @@ import os
 
 from pydantic import BaseModel, Field
 
-MODELO_PADRAO = "gemini-flash-latest"  # sempre o Flash mais recente; troque em GEMINI_MODEL se precisar
+# Modelos tentados em ordem: se o Google não oferecer um deles, o app tenta o próximo.
+MODELOS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]
 
 
 class AnaliseIA(BaseModel):
@@ -60,13 +61,27 @@ def analisar_com_ia(titulo: str, descricao: str, preco: float | None, cliente=No
             raise RuntimeError("Defina a variável GEMINI_API_KEY (veja o .env.example).")
         cliente = genai.Client(api_key=chave)
 
-    resposta = cliente.models.generate_content(
-        model=os.getenv("GEMINI_MODEL", MODELO_PADRAO),
-        contents=montar_prompt(titulo, descricao, preco),
-        config={
-            "response_mime_type": "application/json",
-            "response_schema": AnaliseIA,
-            "temperature": 0.3,
-        },
-    )
-    return AnaliseIA.model_validate_json(resposta.text)
+    # GEMINI_MODEL (opcional) entra na frente da lista
+    escolhido = os.getenv("GEMINI_MODEL")
+    modelos = ([escolhido] if escolhido else []) + [m for m in MODELOS if m != escolhido]
+
+    ultimo_erro = None
+    for modelo in modelos:
+        try:
+            resposta = cliente.models.generate_content(
+                model=modelo,
+                contents=montar_prompt(titulo, descricao, preco),
+                config={
+                    "response_mime_type": "application/json",
+                    "response_schema": AnaliseIA,
+                    "temperature": 0.3,
+                },
+            )
+        except Exception as erro:
+            if "NOT_FOUND" not in str(erro) and "404" not in str(erro):
+                raise  # outro problema (chave, limite de uso...): não adianta trocar de modelo
+            ultimo_erro = erro
+            continue
+        return AnaliseIA.model_validate_json(resposta.text)
+
+    raise RuntimeError(f"Nenhum modelo do Gemini disponível ({ultimo_erro})")
