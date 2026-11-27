@@ -92,9 +92,9 @@ if st.button("Analisar anúncio", type="primary", disabled=not (titulo.strip() a
         if analise.alerta_golpe:
             st.warning(f"IA: {analise.alerta_golpe}")
         st.markdown("**Título sugerido**")
-        st.code(analise.titulo_sugerido, language=None)
+        st.code(analise.titulo_sugerido, language=None, wrap_lines=True)
         st.markdown("**Descrição sugerida**")
-        st.code(analise.descricao_sugerida, language=None)
+        st.code(analise.descricao_sugerida, language=None, wrap_lines=True)
 
 st.divider()
 st.caption("Feito por [Leonardo Olivieri Szervinski](https://leonardosz.com) · código no [GitHub](https://github.com/LeonardoSzervinski/anuncio-certo)")

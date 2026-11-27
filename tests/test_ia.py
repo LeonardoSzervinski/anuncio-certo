@@ -52,6 +52,7 @@ def test_prompt_inclui_dados_do_anuncio():
     assert "Bicicleta Caloi" in prompt
     assert "R$ 1.500,50" in prompt
     assert "Nunca invente" in prompt
+    assert "maiúsculas normais" in prompt
 
 
 def test_formatar_reais():

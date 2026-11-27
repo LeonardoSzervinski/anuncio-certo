@@ -18,7 +18,7 @@ class AnaliseIA(BaseModel):
     estado: str | None = Field(description="Estado de conservação: novo, seminovo, usado ou não informado")
     caracteristicas: list[str] = Field(description="Características objetivas citadas no anúncio")
     informacoes_faltando: list[str] = Field(description="Informações importantes que o comprador vai querer saber e faltam")
-    titulo_sugerido: str = Field(description="Título melhorado, até 70 caracteres, sem caixa alta")
+    titulo_sugerido: str = Field(description="Título melhorado, até 70 caracteres, com maiúsculas normais (ex.: iPhone 15 Pro Max novo na caixa), nunca todo em maiúsculas ou todo em minúsculas")
     descricao_sugerida: str = Field(description="Descrição reescrita, clara e honesta, sem inventar informações")
     alerta_golpe: str | None = Field(description="Se houver indícios de golpe, explique em uma frase. Senão, null")
 
@@ -28,7 +28,7 @@ Analise o anúncio abaixo e responda no formato pedido.
 Regras importantes:
 - Nunca invente características que não estão no anúncio.
 - Na descrição sugerida, use só as informações dadas; para o que falta, não preencha.
-- Escreva em português do Brasil.
+- Escreva em português do Brasil, com maiúsculas normais: nomes de marcas e modelos como a marca escreve (iPhone, Caloi, Samsung Galaxy).
 
 TÍTULO: {titulo}
 PREÇO: {preco}
