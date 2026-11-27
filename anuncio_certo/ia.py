@@ -60,7 +60,8 @@ def analisar_com_ia(titulo: str, descricao: str, preco: float | None, cliente=No
         chave = os.getenv("GEMINI_API_KEY")
         if not chave:
             raise RuntimeError("Defina a variável GEMINI_API_KEY (veja o .env.example).")
-        cliente = genai.Client(api_key=chave)
+        # timeout de 60 s (em milissegundos): se o Google demorar demais, o app avisa em vez de travar
+        cliente = genai.Client(api_key=chave, http_options={"timeout": 60_000})
 
     # GEMINI_MODEL (opcional) entra na frente da lista
     escolhido = os.getenv("GEMINI_MODEL")
